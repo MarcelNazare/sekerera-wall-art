@@ -1,5 +1,6 @@
 ---
 import { site } from '../data/site';
+import SocialLinks from '../components/SocialLinks.astro';
 const year = new Date().getFullYear();
 ---
 
@@ -8,4 +9,5 @@ const year = new Date().getFullYear();
     &copy; {year} {site.name} Wall Art - Handmade, one wall at a time -
     <a href={`mailto:${site.email}`}>{site.email}</a>
   </p>
+  <SocialLinks />
 </footer>

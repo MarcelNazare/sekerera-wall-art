@@ -60,30 +60,29 @@ export const heroFrames: { main: Frame; col: [Frame, Frame] } = {
 
 export const values: Value[] = [
   {
-    title: 'Made by hand',
-    body: 'Every line is drawn, refined, and framed in our studio - never auto-traced.',
-  },
-  {
     title: 'Made for you',
-    body: 'Nothing on the wall is off-the-shelf. Each piece starts with your story.',
+    body: 'Create your own one-of-a-kind art decor with us, shaped around your story.',
   },
   {
-    title: 'Made to last',
-    body: 'Acid-free paper, museum-grade frames, and pigments that hold their color for decades.',
+    title: 'Thoughtfully designed',
+    body: 'We take care to understand your ideas and preferences, so your printed piece feels meaningful.',
+  },
+  {
+    title: 'Made to express you',
+    body: 'Turn your space into a reflection of your personality and passions, one wall at a time.',
   },
 ];
 
 export const tickerItems = [
   'Sekerera',
   'One wall at a time',
-  'Made by hand',
+  'Love. Create. Enjoy.',
   'Made for you',
 ];
 
 export const orderCopy = {
   heading: 'Start your piece.',
-  intro:
-    'Tell us a little about what you have in mind. We will reply within a couple of days with an idea, a timeline, and a price.',
+  intro: 'Tell us a little about the idea you have in mind and the story you want it to tell.',
   buttonLabel: 'Send via email',
 };
 
@@ -172,3 +171,10 @@ export async function getArtworks(): Promise<Artwork[]> {
     return fallbackArtworks;
   }
 }
+
+export const socialLinks = [
+  { label: 'Instagram', href: 'https://www.instagram.com/sekerera.zw' },
+  { label: 'Facebook', href: 'https://web.facebook.com/people/Sekerera-Zw/61551833195705/' },
+  { label: 'TikTok', href: 'https://www.tiktok.com/@sekerera.zw' },
+  { label: 'Threads', href: 'https://www.threads.com/@sekerera.zw' },
+];
