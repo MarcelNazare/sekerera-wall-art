@@ -7,57 +7,117 @@ const artworks = await getArtworks();
 <section id="work" class="block">
   <div class="wrap reveal is-visible">
     <h2>Recent work.</h2>
-    <p>A small selection of custom pieces, framed and ready to hang.</p>
+    <p>A small selection of our printed wall art.</p>
 
     <div class="works">
       {
-        artworks.map((art) => (
-          <figure class="work-card">
-            <div class="pic" tabindex="0">
-              <img
-                src={art.src}
-                alt={art.alt}
-                width="300"
-                height="400"
-                loading="lazy"
-                decoding="async"
-              />
+        artworks.map((art, index) => {
+          const hasDetails = Boolean(art.size || art.price || art.inspiration);
+          const detailsId = `work-details-${index}`;
 
-              {(art.size || art.price || art.inspiration) && (
-                <div class="work-overlay">
-                  {art.inspiration && (
-                    <p class="work-inspiration">{art.inspiration}</p>
-                  )}
-                  {(art.size || art.price) && (
-                    <dl class="work-meta">
-                      {art.size && (
-                        <div>
-                          <dt>Size</dt>
-                          <dd>{art.size}</dd>
-                        </div>
-                      )}
-                      {art.price && (
-                        <div>
-                          <dt>Price</dt>
-                          <dd>{art.price}</dd>
-                        </div>
-                      )}
-                    </dl>
-                  )}
-                </div>
-              )}
-            </div>
+          return (
+            <figure class="work-card">
+              <div class="pic" tabindex={hasDetails ? '0' : undefined}>
+                <img
+                  src={art.src}
+                  alt={art.alt}
+                  width="300"
+                  height="400"
+                  loading="lazy"
+                  decoding="async"
+                />
 
-            <figcaption>
-              <strong>{art.title}</strong>
-              <span>{art.medium}</span>
-            </figcaption>
-          </figure>
-        ))
+                {hasDetails && (
+                  <button
+                    type="button"
+                    class="work-open"
+                    aria-expanded="false"
+                    aria-controls={detailsId}
+                    aria-label={`View details for ${art.title}`}
+                  >
+                    View details
+                  </button>
+                )}
+
+                {hasDetails && (
+                  <div class="work-overlay" id={detailsId}>
+                    <button
+                      type="button"
+                      class="work-close"
+                      aria-label={`Close details for ${art.title}`}
+                    >
+                      Close ✕
+                    </button>
+
+                    <div class="work-details">
+                      {art.inspiration && (
+                        <p class="work-inspiration">{art.inspiration}</p>
+                      )}
+                      {(art.size || art.price) && (
+                        <dl class="work-meta">
+                          {art.size && (
+                            <div>
+                              <dt>Size</dt>
+                              <dd>{art.size}</dd>
+                            </div>
+                          )}
+                          {art.price && (
+                            <div>
+                              <dt>Price</dt>
+                              <dd>{art.price}</dd>
+                            </div>
+                          )}
+                        </dl>
+                      )}
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              <figcaption>
+                <strong>{art.title}</strong>
+                <span>{art.medium}</span>
+              </figcaption>
+            </figure>
+          );
+        })
       }
     </div>
   </div>
 </section>
+
+<script>
+  const cards = document.querySelectorAll<HTMLElement>('#work .pic');
+
+  const setOpen = (pic: HTMLElement, open: boolean) => {
+    pic.classList.toggle('is-open', open);
+    pic.querySelector('.work-open')?.setAttribute('aria-expanded', String(open));
+  };
+
+  cards.forEach((pic) => {
+    const openButton = pic.querySelector<HTMLButtonElement>('.work-open');
+    const closeButton = pic.querySelector<HTMLButtonElement>('.work-close');
+    if (!openButton || !closeButton) return;
+
+    const close = () => {
+      setOpen(pic, false);
+      openButton.focus({ preventScroll: true });
+    };
+
+    openButton.addEventListener('click', () => {
+      // Only one card stays open at a time
+      cards.forEach((other) => setOpen(other, false));
+      setOpen(pic, true);
+      closeButton.focus({ preventScroll: true });
+    });
+
+    closeButton.addEventListener('click', close);
+
+    pic.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && pic.classList.contains('is-open')) close();
+    });
+  });
+</script>
 
 <style>
   .work-card .pic {
@@ -76,35 +136,57 @@ const artworks = await getArtworks();
   .work-overlay {
     position: absolute;
     inset: 0;
+    z-index: 2;
     display: flex;
     flex-direction: column;
-    justify-content: flex-end;
     gap: 0.85rem;
     padding: 1.25rem;
+    overflow-y: auto;
     background: linear-gradient(
       to top,
-      rgba(18, 17, 15, 0.92) 0%,
-      rgba(18, 17, 15, 0.72) 55%,
-      rgba(18, 17, 15, 0.25) 100%
+      rgba(18, 17, 15, 0.94) 0%,
+      rgba(18, 17, 15, 0.82) 55%,
+      rgba(18, 17, 15, 0.45) 100%
     );
     color: #f8f6f1;
     opacity: 0;
+    visibility: hidden;
     transform: translateY(8px);
     transition:
       opacity 0.3s ease,
-      transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+      visibility 0s linear 0.35s;
     pointer-events: none;
   }
 
-  .work-card .pic:hover img,
-  .work-card .pic:focus-visible img {
-    transform: scale(1.03);
+  /* Pushes the text to the bottom and still allows scrolling */
+  .work-details {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+    margin-top: auto;
   }
 
-  .work-card .pic:hover .work-overlay,
-  .work-card .pic:focus-visible .work-overlay {
-    opacity: 1;
-    transform: translateY(0);
+  .work-open,
+  .work-close {
+    display: none;
+    min-height: 44px;
+    padding: 0.6rem 1rem;
+    border: 1px solid rgba(248, 246, 241, 0.5);
+    border-radius: 999px;
+    background: rgba(18, 17, 15, 0.85);
+    color: #f8f6f1;
+    font: inherit;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  .work-open:focus-visible,
+  .work-close:focus-visible {
+    outline: 3px solid #c8a45c;
+    outline-offset: 2px;
   }
 
   .work-card .pic:focus-visible {
@@ -138,5 +220,61 @@ const artworks = await getArtworks();
     margin: 0.15rem 0 0;
     font-size: 0.92rem;
     font-weight: 600;
+  }
+
+  /* Desktop: hover and keyboard focus */
+  @media (hover: hover) and (min-width: 1025px) {
+    .work-card .pic:hover img,
+    .work-card .pic:focus-visible img {
+      transform: scale(1.03);
+    }
+
+    .work-card .pic:hover .work-overlay,
+    .work-card .pic:focus-visible .work-overlay {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+      transition-delay: 0s;
+    }
+  }
+
+  /* Mobile and tablet: buttons open and close the details */
+  @media (hover: none), (max-width: 1024px) {
+    .work-open {
+      display: block;
+      position: absolute;
+      right: 0.75rem;
+      bottom: 0.75rem;
+      z-index: 1;
+    }
+
+    .work-close {
+      display: block;
+      align-self: flex-end;
+      flex-shrink: 0;
+    }
+
+    .work-card .pic.is-open img {
+      transform: scale(1.03);
+    }
+
+    .work-card .pic.is-open .work-overlay {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+      transition-delay: 0s;
+      pointer-events: auto;
+    }
+
+    .work-card .pic.is-open .work-open {
+      visibility: hidden;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .work-card .pic img,
+    .work-overlay {
+      transition: none;
+    }
   }
 </style>
