@@ -1,0 +1,19 @@
+---
+import { values } from '../data/site';
+---
+
+<section class="block">
+  <div class="wrap reveal">
+    <h2>What we promise.</h2>
+    <ul class="values">
+      {
+        values.map((v) => (
+          <li>
+            <h3>{v.title}</h3>
+            <p>{v.body}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>

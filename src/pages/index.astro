@@ -1,0 +1,45 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Nav from '../components/Nav.astro';
+import Hero from '../components/Hero.astro';
+import Ticker from '../components/Ticker.astro';
+import Story from '../components/Story.astro';
+import Work from '../components/Work.astro';
+import Mother from '../components/Mother.astro';
+import Values from '../components/Values.astro';
+import Order from '../components/Order.astro';
+import Quote from '../components/Quote.astro';
+import Footer from '../components/Footer.astro';
+import { site } from '../data/site';
+---
+
+<Layout title={site.title} description={site.description}>
+  <Nav />
+  <main id="main">
+    <Hero />
+    <Ticker />
+    <Story />
+    <Work />
+    <Mother />
+    <Values />
+    <Order />
+    <Quote />
+  </main>
+  <Footer />
+</Layout>
+
+<script>
+  const io = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('in');
+          io.unobserve(entry.target);
+        }
+      }
+    },
+    { threshold: 0.15, rootMargin: '0px 0px -10% 0px' }
+  );
+
+  document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
+</script>

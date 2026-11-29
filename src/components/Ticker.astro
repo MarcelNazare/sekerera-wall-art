@@ -1,0 +1,18 @@
+---
+import { tickerItems } from '../data/site';
+
+const doubled = [...tickerItems, ...tickerItems];
+---
+
+<div class="ticker" aria-hidden="true">
+  <div>
+    {
+      doubled.map((item) => (
+        <>
+          <span>{item}</span>
+          <i>.</i>
+        </>
+      ))
+    }
+  </div>
+</div>

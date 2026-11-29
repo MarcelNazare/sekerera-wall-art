@@ -1,0 +1,22 @@
+---
+interface Props {
+  src: string;
+  alt: string;
+  delay?: number;
+  eager?: boolean;
+}
+
+const { src, alt, delay = 0, eager = false } = Astro.props;
+---
+
+<div class="frame" style={delay ? `animation-delay:${delay}s` : undefined}>
+  <img
+    src={src}
+    alt={alt}
+    width="300"
+    height="400"
+    loading={eager ? 'eager' : 'lazy'}
+    decoding="async"
+    fetchpriority={eager ? 'high' : 'auto'}
+  />
+</div>

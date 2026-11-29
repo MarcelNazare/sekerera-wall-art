@@ -1,0 +1,35 @@
+---
+import { getArtworks } from '../data/site';
+
+const artworks = await getArtworks();
+---
+
+<section id="work" class="block">
+  <div class="wrap reveal is-visible">
+    <h2>Recent work.</h2>
+    <p>A small selection of custom pieces, framed and ready to hang.</p>
+
+    <div class="works">
+      {
+        artworks.map((art) => (
+          <figure>
+            <div class="pic">
+              <img
+                src={art.src}
+                alt={art.alt}
+                width="300"
+                height="400"
+                loading="lazy"
+                decoding="async"
+              />
+            </div>
+            <figcaption>
+              <strong>{art.title}</strong>
+              <span>{art.medium}</span>
+            </figcaption>
+          </figure>
+        ))
+      }
+    </div>
+  </div>
+</section>

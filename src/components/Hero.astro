@@ -1,0 +1,42 @@
+---
+import Frame from './Frame.astro';
+import { heroFrames } from '../data/site';
+---
+
+<header class="hero">
+  <div class="wrap">
+    <div>
+      <h1>
+        <span><b>One wall</b></span>
+        <span><b>at a time.</b></span>
+      </h1>
+      <div class="fade">
+        <p class="lead">
+          Custom, meaningful art decor that tells your story. Create your own
+          one-of-a-kind piece with us.
+        </p>
+        <div class="btns">
+          <a class="btn" href="#order">Start your piece</a>
+          <a class="btn" href="#work">See the work</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="hang">
+      <Frame src={heroFrames.main.src} alt={heroFrames.main.alt} eager />
+      <div class="col">
+        <Frame
+          src={heroFrames.col[0].src}
+          alt={heroFrames.col[0].alt}
+          delay={0.25}
+          eager
+        />
+        <Frame
+          src={heroFrames.col[1].src}
+          alt={heroFrames.col[1].alt}
+          delay={0.5}
+        />
+      </div>
+    </div>
+  </div>
+</header>

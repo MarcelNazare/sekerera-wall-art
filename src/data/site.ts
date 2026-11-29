@@ -1,0 +1,140 @@
+import { createReader } from '@keystatic/core/reader';
+import config from '../../keystatic.config';
+
+const reader = createReader(process.cwd(), config);
+
+export interface Frame {
+  src: string;
+  alt: string;
+}
+
+export interface Artwork extends Frame {
+  title: string;
+  medium: string;
+}
+
+export interface Value {
+  title: string;
+  body: string;
+}
+
+export const site = {
+  name: 'Sekerera',
+  title: 'Sekerera Wall Art',
+  description:
+    'Custom, meaningful wall art that tells your story. One wall at a time.',
+  email: 'hello@sekerera.com',
+};
+
+export const navLinks = [
+  { href: '#story', label: 'Our story' },
+  { href: '#work', label: 'Work' },
+  { href: '#order', label: 'Order' },
+];
+
+export const heroFrames: { main: Frame; col: [Frame, Frame] } = {
+  main: {
+    src: '/images/art-arch.svg',
+    alt: 'Framed abstract arch composition with a golden sun',
+  },
+  col: [
+    {
+      src: '/images/art-lines.svg',
+      alt: 'Framed artwork of stacked horizontal lines with a single green accent',
+    },
+    {
+      src: '/images/art-circle.svg',
+      alt: 'Framed dark composition of concentric circles with a golden center',
+    },
+  ],
+};
+
+export const motherFrame: Frame = {
+  src: '/images/art-mother.svg',
+  alt: 'Abstract mother and child portrait with golden and green circles',
+};
+
+export const values: Value[] = [
+  {
+    title: 'Made by hand',
+    body: 'Every line is drawn, refined, and framed in our studio - never auto-traced.',
+  },
+  {
+    title: 'Made for you',
+    body: 'Nothing on the wall is off-the-shelf. Each piece starts with your story.',
+  },
+  {
+    title: 'Made to last',
+    body: 'Acid-free paper, museum-grade frames, and pigments that hold their color for decades.',
+  },
+];
+
+export const tickerItems = [
+  'Sekerera',
+  'One wall at a time',
+  'Made by hand',
+  'Made for you',
+];
+
+export const orderCopy = {
+  heading: 'Start your piece.',
+  intro:
+    'Tell us a little about what you have in mind. We will reply within a couple of days with an idea, a timeline, and a price.',
+  buttonLabel: 'Send via email',
+};
+
+const fallbackArtworks: Artwork[] = [
+  {
+    src: '/images/art-arch.svg',
+    alt: 'Framed abstract arch composition with a golden sun',
+    title: 'Golden Horizon',
+    medium: 'Archival pigment print, 50 × 70 cm',
+  },
+  {
+    src: '/images/art-lines.svg',
+    alt: 'Framed artwork of stacked horizontal lines with a single green accent',
+    title: 'Quiet Rhythm',
+    medium: 'Ink & gouache on cotton rag, 40 × 50 cm',
+  },
+  {
+    src: '/images/art-circle.svg',
+    alt: 'Framed dark composition of concentric circles with a golden center',
+    title: 'Still Center',
+    medium: 'Mixed media on linen paper, 60 × 80 cm',
+  },
+];
+
+export async function getArtworks(): Promise<Artwork[]> {
+  try {
+    const entries = await reader.collections.artworks.all();
+
+    if (!entries || entries.length === 0) {
+      return fallbackArtworks;
+    }
+
+    return entries.map((item) => {
+      const data = item.entry;
+      const title =
+        typeof data.title === 'string'
+          ? data.title
+          : ((data.title as { name?: string })?.name ?? item.slug);
+
+      const rawImage = data.image ?? '';
+      const src = rawImage
+        ? rawImage.startsWith('/')
+          ? rawImage
+          : `/images/artworks/${rawImage}`
+        : '/images/art-arch.svg';
+
+      return {
+        src,
+        alt: data.alt || title,
+        title,
+        medium: data.medium || '',
+      };
+    });
+  } catch (err) {
+    console.error('[Keystatic] Failed to read artworks:', err);
+    return fallbackArtworks;
+  }
+}

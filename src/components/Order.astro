@@ -1,0 +1,61 @@
+---
+import { site } from '../data/site';
+---
+
+<section id="order" class="order block">
+  <div class="wrap reveal">
+    <h2>Start your piece.</h2>
+    <p>
+      Tell us a little about what you have in mind. We will reply within a
+      couple of days with an idea, a timeline, and a price.
+    </p>
+
+    <form class="order-form" id="order-form" novalidate>
+      <div class="row">
+        <label>
+          <span>Your name</span>
+          <input type="text" name="name" required autocomplete="name" />
+        </label>
+        <label>
+          <span>Email</span>
+          <input type="email" name="email" required autocomplete="email" />
+        </label>
+      </div>
+      <label>
+        <span>Tell us about your vision</span>
+        <textarea
+          name="vision"
+          rows="4"
+          placeholder="The story, the size, the feeling..."
+        ></textarea>
+      </label>
+      <button class="btn" type="submit">Send via email</button>
+    </form>
+
+    <small>Or email us directly: {site.email}</small>
+  </div>
+</section>
+
+<script>
+  const form = document.getElementById('order-form') as HTMLFormElement | null;
+
+  form?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const data = new FormData(form);
+    const name = String(data.get('name') ?? '').trim();
+    const email = String(data.get('email') ?? '').trim();
+    const vision = String(data.get('vision') ?? '').trim();
+
+    if (!name || !email) {
+      form.querySelector<HTMLInputElement>('input[name="name"]')?.focus();
+      return;
+    }
+
+    const subject = encodeURIComponent('Custom wall art inquiry from ' + name);
+    const body = encodeURIComponent(
+      'Name: ' + name + '\nEmail: ' + email + '\n\nVision:\n' + vision
+    );
+    window.location.href =
+      'mailto:hello@sekerera.com?subject=' + subject + '&body=' + body;
+  });
+</script>

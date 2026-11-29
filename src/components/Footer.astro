@@ -1,0 +1,11 @@
+---
+import { site } from '../data/site';
+const year = new Date().getFullYear();
+---
+
+<footer>
+  <p>
+    &copy; {year} {site.name} Wall Art - Handmade, one wall at a time -
+    <a href={`mailto:${site.email}`}>{site.email}</a>
+  </p>
+</footer>
