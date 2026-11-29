@@ -6,15 +6,15 @@ Custom wall art site, rebuilt as an Astro project.
 
 Run these commands:
 
-    npm install
-    npm run dev
+    bun install
+    bun run dev
 
 Then open http://localhost:4321.
 
 ## Build
 
-    npm run build
-    npm run preview
+    bun run build
+    bun run preview
 
 ## Structure
 
