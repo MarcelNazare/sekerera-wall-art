@@ -21,6 +21,11 @@ export interface Value {
   body: string;
 }
 
+export interface Step {
+  title: string;
+  text: string;
+}
+
 export const site = {
   name: 'Sekerera',
   title: 'Sekerera Wall Art',
@@ -52,11 +57,6 @@ export const heroFrames: { main: Frame; col: [Frame, Frame] } = {
   ],
 };
 
-export const motherFrame: Frame = {
-  src: '/images/art-mother.svg',
-  alt: 'Abstract mother and child portrait with golden and green circles',
-};
-
 export const values: Value[] = [
   {
     title: 'Made by hand',
@@ -85,6 +85,21 @@ export const orderCopy = {
     'Tell us a little about what you have in mind. We will reply within a couple of days with an idea, a timeline, and a price.',
   buttonLabel: 'Send via email',
 };
+
+export const processSteps: Step[] = [
+  {
+    title: 'Share your story',
+    text: 'Tell us about the name, memory or idea you want on your wall.',
+  },
+  {
+    title: 'Shape the piece',
+    text: 'Talk with us about the style, the feeling and where it will hang.',
+  },
+  {
+    title: 'Make it yours',
+    text: 'We turn your idea into a personal piece of wall art.',
+  },
+];
 
 const fallbackArtworks: Artwork[] = [
   {
