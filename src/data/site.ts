@@ -2,6 +2,7 @@ import { createReader } from '@keystatic/core/reader';
 import config from '../../keystatic.config';
 
 const reader = createReader(process.cwd(), config);
+export const whatsappNumber = import.meta.env.PUBLIC_WHATSAPP_NUMBER ?? '';
 
 export interface Frame {
   src: string;
@@ -80,10 +81,11 @@ export const tickerItems = [
   'Made for you',
 ];
 
+
+
 export const orderCopy = {
   heading: 'Start your piece.',
   intro: 'Tell us a little about the idea you have in mind and the story you want it to tell.',
-  buttonLabel: 'Send via email',
 };
 
 export const processSteps: Step[] = [

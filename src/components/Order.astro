@@ -1,61 +1,195 @@
 ---
-import { site } from '../data/site';
+import { site, orderCopy, whatsappNumber } from '../data/site';
 ---
 
 <section id="order" class="order block">
-  <div class="wrap reveal">
-    <h2>Start your piece.</h2>
-    <p>
-      Tell us a little about what you have in mind. We will reply within a
-      couple of days with an idea, a timeline, and a price.
-    </p>
+  <div class="wrap">
+    <h2>{orderCopy.heading}</h2>
+    <p class="intro">{orderCopy.intro}</p>
 
-    <form class="order-form" id="order-form" novalidate>
-      <div class="row">
-        <label>
-          <span>Your name</span>
-          <input type="text" name="name" required autocomplete="name" />
-        </label>
-        <label>
-          <span>Email</span>
-          <input type="email" name="email" required autocomplete="email" />
-        </label>
+    <form id="order-form" data-phone={whatsappNumber} data-email={site.email}>
+      <label for="order-name">Your name</label>
+      <input id="order-name" name="name" type="text" autocomplete="name" required />
+
+      <label for="order-email">Email (optional)</label>
+      <input id="order-email" name="email" type="email" autocomplete="email" />
+
+      <label for="order-message">Tell us about your vision</label>
+      <textarea
+        id="order-message"
+        name="message"
+        rows="6"
+        maxlength="1000"
+        placeholder="The story, the size, the feeling..."
+        required
+      ></textarea>
+
+      <div class="actions">
+        <button type="submit" value="whatsapp">Send via WhatsApp</button>
+        <button type="submit" value="email">Send via email</button>
       </div>
-      <label>
-        <span>Tell us about your vision</span>
-        <textarea
-          name="vision"
-          rows="4"
-          placeholder="The story, the size, the feeling..."
-        ></textarea>
-      </label>
-      <button class="btn" type="submit">Send via email</button>
-    </form>
 
-    <small>Or email us directly: {site.email}</small>
+      <p class="note">
+        Your app will open with the message filled in. Tap Send to deliver it.
+        If email doesn't open, write to <span class="address">{site.email}</span>.
+      </p>
+      <p class="status" role="status"></p>
+    </form>
   </div>
 </section>
 
 <script>
-  const form = document.getElementById('order-form') as HTMLFormElement | null;
+  const form = document.querySelector<HTMLFormElement>('#order-form');
 
-  form?.addEventListener('submit', (e) => {
-    e.preventDefault();
+  form?.addEventListener('submit', (event) => {
+    event.preventDefault();
+
+    const status = form.querySelector('.status')!;
+    const button = (event as SubmitEvent).submitter as HTMLButtonElement | null;
+    const method = button?.value ?? 'whatsapp';
+
     const data = new FormData(form);
-    const name = String(data.get('name') ?? '').trim();
-    const email = String(data.get('email') ?? '').trim();
-    const vision = String(data.get('vision') ?? '').trim();
+    const value = (key: string) => String(data.get(key) ?? '').trim();
 
-    if (!name || !email) {
-      form.querySelector<HTMLInputElement>('input[name="name"]')?.focus();
+    if (!value('name') || !value('message')) {
+      status.textContent = 'Please add your name and your idea.';
       return;
     }
 
-    const subject = encodeURIComponent('Custom wall art inquiry from ' + name);
-    const body = encodeURIComponent(
-      'Name: ' + name + '\nEmail: ' + email + '\n\nVision:\n' + vision
-    );
+    const message = [
+      'Hello Sekerera, I would like to start a piece.',
+      '',
+      `Name: ${value('name')}`,
+      value('email') ? `Email: ${value('email')}` : null,
+      '',
+      'My idea:',
+      value('message'),
+    ]
+      .filter((line) => line !== null)
+      .join('\r\n');
+
+    status.textContent = '';
+
+    if (method === 'email') {
+      const subject = `New piece request from ${value('name')}`;
+      window.location.href =
+        `mailto:${form.dataset.email}` +
+        `?subject=${encodeURIComponent(subject)}` +
+        `&body=${encodeURIComponent(message)}`;
+      return;
+    }
+
+    const phone = (form.dataset.phone ?? '').replace(/\D/g, '');
+
+    if (!phone) {
+      status.textContent =
+        'WhatsApp ordering is not set up yet. Please use email.';
+      return;
+    }
+
     window.location.href =
-      'mailto:hello@sekerera.com?subject=' + subject + '&body=' + body;
+      `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
   });
 </script>
+
+<style>
+  .order {
+    background: #23221e;
+    color: #ecebe3;
+    scroll-margin-top: 70px;
+  }
+
+  .order .wrap {
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 64px 20px;
+  }
+
+  h2,
+  .intro {
+    text-align: center;
+  }
+
+  form {
+    display: flex;
+    flex-direction: column;
+    margin-top: 40px;
+  }
+
+  label {
+    margin-bottom: 8px;
+    color: #bdbda3;
+    font-size: 0.85rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  input,
+  textarea {
+    width: 100%;
+    box-sizing: border-box;
+    margin-bottom: 24px;
+    padding: 14px;
+    border: 1px solid #ecebe340;
+    border-radius: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 16px;
+  }
+
+  textarea {
+    resize: vertical;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  button {
+    padding: 15px 28px;
+    border: 1px solid #ecebe3;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    transition: background 0.3s ease, color 0.3s ease;
+  }
+
+  button:hover {
+    background: #ecebe3;
+    color: #23221e;
+  }
+
+  input:focus-visible,
+  textarea:focus-visible,
+  button:focus-visible {
+    outline: 3px solid #8fc963;
+    outline-offset: 2px;
+  }
+
+  .note,
+  .status {
+    margin: 14px 0 0;
+    font-size: 0.9rem;
+  }
+
+  .address {
+    user-select: all;
+    overflow-wrap: anywhere;
+  }
+
+  @media (max-width: 480px) {
+    .actions button {
+      width: 100%;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    button {
+      transition: none;
+    }
+  }
+</style>
