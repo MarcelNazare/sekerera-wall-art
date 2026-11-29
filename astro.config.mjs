@@ -6,4 +6,5 @@ export default defineConfig({
   site: 'https://sekerera.example.com',
   compressHTML: true,
   integrations: [react(), keystatic()],
+  adapter: vercel(),
 });
