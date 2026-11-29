@@ -12,8 +12,8 @@ const artworks = await getArtworks();
     <div class="works">
       {
         artworks.map((art) => (
-          <figure>
-            <div class="pic">
+          <figure class="work-card">
+            <div class="pic" tabindex="0">
               <img
                 src={art.src}
                 alt={art.alt}
@@ -22,7 +22,32 @@ const artworks = await getArtworks();
                 loading="lazy"
                 decoding="async"
               />
+
+              {(art.size || art.price || art.inspiration) && (
+                <div class="work-overlay">
+                  {art.inspiration && (
+                    <p class="work-inspiration">{art.inspiration}</p>
+                  )}
+                  {(art.size || art.price) && (
+                    <dl class="work-meta">
+                      {art.size && (
+                        <div>
+                          <dt>Size</dt>
+                          <dd>{art.size}</dd>
+                        </div>
+                      )}
+                      {art.price && (
+                        <div>
+                          <dt>Price</dt>
+                          <dd>{art.price}</dd>
+                        </div>
+                      )}
+                    </dl>
+                  )}
+                </div>
+              )}
             </div>
+
             <figcaption>
               <strong>{art.title}</strong>
               <span>{art.medium}</span>
@@ -33,3 +58,85 @@ const artworks = await getArtworks();
     </div>
   </div>
 </section>
+
+<style>
+  .work-card .pic {
+    position: relative;
+    overflow: hidden;
+    outline: none;
+  }
+
+  .work-card .pic img {
+    display: block;
+    width: 100%;
+    height: auto;
+    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .work-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 0.85rem;
+    padding: 1.25rem;
+    background: linear-gradient(
+      to top,
+      rgba(18, 17, 15, 0.92) 0%,
+      rgba(18, 17, 15, 0.72) 55%,
+      rgba(18, 17, 15, 0.25) 100%
+    );
+    color: #f8f6f1;
+    opacity: 0;
+    transform: translateY(8px);
+    transition:
+      opacity 0.3s ease,
+      transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    pointer-events: none;
+  }
+
+  .work-card .pic:hover img,
+  .work-card .pic:focus-visible img {
+    transform: scale(1.03);
+  }
+
+  .work-card .pic:hover .work-overlay,
+  .work-card .pic:focus-visible .work-overlay {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .work-card .pic:focus-visible {
+    box-shadow: 0 0 0 2px #c8a45c;
+  }
+
+  .work-inspiration {
+    margin: 0;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    color: rgba(248, 246, 241, 0.92);
+  }
+
+  .work-meta {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    margin: 0;
+    padding-top: 0.75rem;
+    border-top: 1px solid rgba(248, 246, 241, 0.2);
+  }
+
+  .work-meta dt {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: rgba(248, 246, 241, 0.65);
+  }
+
+  .work-meta dd {
+    margin: 0.15rem 0 0;
+    font-size: 0.92rem;
+    font-weight: 600;
+  }
+</style>

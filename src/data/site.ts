@@ -11,6 +11,9 @@ export interface Frame {
 export interface Artwork extends Frame {
   title: string;
   medium: string;
+  size: string;
+  price: string;
+  inspiration: string;
 }
 
 export interface Value {
@@ -88,19 +91,31 @@ const fallbackArtworks: Artwork[] = [
     src: '/images/art-arch.svg',
     alt: 'Framed abstract arch composition with a golden sun',
     title: 'Golden Horizon',
-    medium: 'Archival pigment print, 50 × 70 cm',
+    medium: 'Archival pigment print',
+    size: '50 × 70 cm',
+    price: '$180',
+    inspiration:
+      'Inspired by early morning light breaking over red clay rooftops after the first rains.',
   },
   {
     src: '/images/art-lines.svg',
     alt: 'Framed artwork of stacked horizontal lines with a single green accent',
     title: 'Quiet Rhythm',
-    medium: 'Ink & gouache on cotton rag, 40 × 50 cm',
+    medium: 'Ink & gouache on cotton rag',
+    size: '40 × 50 cm',
+    price: '$145',
+    inspiration:
+      'A study in stillness—repeating horizon lines interrupted by a single stem of new growth.',
   },
   {
     src: '/images/art-circle.svg',
     alt: 'Framed dark composition of concentric circles with a golden center',
     title: 'Still Center',
-    medium: 'Mixed media on linen paper, 60 × 80 cm',
+    medium: 'Mixed media on linen paper',
+    size: '60 × 80 cm',
+    price: '$240',
+    inspiration:
+      'Drawn from the quiet focus found around evening fires and shared family stories.',
   },
 ];
 
@@ -119,7 +134,7 @@ export async function getArtworks(): Promise<Artwork[]> {
           ? data.title
           : ((data.title as { name?: string })?.name ?? item.slug);
 
-      const rawImage = data.image ?? '';
+      const rawImage = typeof data.image === 'string' ? data.image : '';
       const src = rawImage
         ? rawImage.startsWith('/')
           ? rawImage
@@ -131,6 +146,9 @@ export async function getArtworks(): Promise<Artwork[]> {
         alt: data.alt || title,
         title,
         medium: data.medium || '',
+        size: data.size || '',
+        price: data.price || '',
+        inspiration: data.inspiration || '',
       };
     });
   } catch (err) {

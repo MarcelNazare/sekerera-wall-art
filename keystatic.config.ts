@@ -11,10 +11,22 @@ export default config({
       slugField: 'title',
       path: 'src/content/artworks/*',
       format: { data: 'json' },
-      columns: ['title', 'medium'],
+      columns: ['title', 'size', 'price'],
       schema: {
         title: fields.slug({ name: { label: 'Title' } }),
-        medium: fields.text({ label: 'Medium / size' }),
+        medium: fields.text({ label: 'Medium' }),
+        size: fields.text({
+          label: 'Size',
+          description: 'e.g., 50 × 70 cm (framed)',
+        }),
+        price: fields.text({
+          label: 'Price',
+          description: 'e.g., ZMW 2,500 or $180',
+        }),
+        inspiration: fields.text({
+          label: 'Inspiration behind the work',
+          multiline: true,
+        }),
         image: fields.image({
           label: 'Image',
           directory: 'public/images/artworks',
