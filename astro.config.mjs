@@ -8,14 +8,14 @@ export default defineConfig({
   adapter: vercel(),
   vite: {
     build: {
-      chunkSizeWarningLimit: 1000,
-      rollupOptions: {
+      chunkSizeWarningLimit: 5000,
+      rolldownOptions: {
         output: {
-          manualChunks(id) {
-            if (id.includes('node_modules')) {
-              if (id.includes('@keystatic')) return 'keystatic';
-              if (id.includes('react') || id.includes('react-dom')) return 'react-vendor';
-            }
+          codeSplitting: {
+            groups: [
+              { name: 'keystatic', test: /node_modules\/@keystatic/ },
+              { name: 'react-vendor', test: /node_modules\/(react|react-dom)\// },
+            ],
           },
         },
       },

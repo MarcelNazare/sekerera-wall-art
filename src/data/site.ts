@@ -173,9 +173,6 @@ export async function getArtworks(): Promise<Artwork[]> {
       const title = resolveTitle(data.title, item.slug);
 
       const gallery: Frame[] = [];
-      if (item.slug === 'koi-love') {
-          console.log('[Debug koi-love gallery]:', JSON.stringify(data.gallery));
-      }
       for (const extra of data.gallery ?? []) {
         if (typeof extra?.image !== 'string' || extra.image.trim().length === 0) {
           continue;
