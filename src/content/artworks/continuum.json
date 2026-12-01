@@ -1,0 +1,23 @@
+{
+  "title": "Continuum",
+  "medium": "Gallery-Grade Matte Vinyl Print",
+  "size": "50 x 70 cm (Framed)",
+  "price": "ZMW 2,200",
+  "inspiration": "Inspired by the quiet pull between two distinct forms sharing a single rhythm. Continuum explores balance, connection, and optical movement, where sweeping, organic striations bridge the space between two spheres, creating a sense of uninterrupted flow within a still frame.",
+  "image": "/images/artworks/continuum/image.png",
+  "alt": "Minimalist monochromatic optical art print titled Continuum, featuring two vertically connected circles filled with curved, wave-like dark charcoal stripes on an off-white background, displayed in a dark wood frame.",
+  "gallery": [
+    {
+      "image": "/images/artworks/continuum/gallery/0/image.jpg"
+    },
+    {
+      "image": "/images/artworks/continuum/gallery/1/image.jpg"
+    },
+    {
+      "image": "/images/artworks/continuum/gallery/2/image.jpg"
+    },
+    {
+      "image": "/images/artworks/continuum/gallery/3/image.jpg"
+    }
+  ]
+}
