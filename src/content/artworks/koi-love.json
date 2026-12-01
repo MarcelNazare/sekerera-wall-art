@@ -5,5 +5,19 @@
   "price": "ZMW 2,800",
   "inspiration": "Rooted in Japanese nishikigoi symbolism, where paired koi represent enduring love, harmony, and shared resilience—crafted in crisp, layered vinyl silhouettes to capture clean graphic movement and quiet devotion.",
   "image": "/images/artworks/koi-love/image.png",
-  "alt": "Framed Japanese-style layered matte vinyl artwork of two koi fish circling each other on a clean minimalist background"
+  "alt": "Framed Japanese-style layered matte vinyl artwork of two koi fish circling each other on a clean minimalist background",
+  "gallery": [
+    {
+      "image": "/images/artworks/koi-love/gallery/0/image.jpg"
+    },
+    {
+      "image": "/images/artworks/koi-love/gallery/1/image.jpg"
+    },
+    {
+      "image": "/images/artworks/koi-love/gallery/2/image.jpg"
+    },
+    {
+      "image": "/images/artworks/koi-love/gallery/3/image.jpg"
+    }
+  ]
 }
