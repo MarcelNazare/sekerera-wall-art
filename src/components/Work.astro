@@ -14,18 +14,51 @@ const artworks = await getArtworks();
         artworks.map((art, index) => {
           const hasDetails = Boolean(art.size || art.price || art.inspiration);
           const detailsId = `work-details-${index}`;
+          const slides = [{ src: art.src, alt: art.alt }, ...(art.gallery ?? [])];
+          const hasMany = slides.length > 1;
 
           return (
             <figure class="work-card">
-              <div class="pic" tabindex={hasDetails ? '0' : undefined}>
-                <img
-                  src={art.src}
-                  alt={art.alt}
-                  width="300"
-                  height="400"
-                  loading="lazy"
-                  decoding="async"
-                />
+              <div
+                class={hasMany ? 'pic has-gallery' : 'pic'}
+                tabindex={hasDetails && !hasMany ? '0' : undefined}
+              >
+                <div
+                  class="track"
+                  tabindex={hasMany ? '0' : undefined}
+                  role={hasMany ? 'group' : undefined}
+                  aria-label={hasMany ? `Images of ${art.title}. Swipe or use arrow keys.` : undefined}
+                >
+                  {slides.map((slide, slideIndex) => (
+                    <div class="slide">
+                      <img
+                        src={slide.src}
+                        alt={slide.alt}
+                        width="300"
+                        height="400"
+                        loading={index === 0 && slideIndex === 0 ? 'eager' : 'lazy'}
+                        decoding="async"
+                        draggable="false"
+                      />
+                    </div>
+                  ))}
+                </div>
+
+                <button type="button" class="zoom" aria-label={`Open ${art.title} full screen`} aria-haspopup="dialog">
+                  ⤢
+                </button>
+
+                {hasMany && (
+                  <>
+                    <button type="button" class="nav-btn prev" aria-label={`Previous image of ${art.title}`} disabled>
+                      ‹
+                    </button>
+                    <button type="button" class="nav-btn next" aria-label={`Next image of ${art.title}`}>
+                      ›
+                    </button>
+                    <span class="count" aria-live="polite">1 / {slides.length}</span>
+                  </>
+                )}
 
                 {hasDetails && (
                   <button
@@ -74,6 +107,19 @@ const artworks = await getArtworks();
                 )}
               </div>
 
+              {hasMany && (
+                <div class="dots">
+                  {slides.map((_, i) => (
+                    <button
+                      type="button"
+                      class="dot"
+                      aria-label={`Show image ${i + 1} of ${art.title}`}
+                      aria-current={i === 0 ? 'true' : 'false'}
+                    />
+                  ))}
+                </div>
+              )}
+
               <figcaption>
                 <strong>{art.title}</strong>
                 <span>{art.medium}</span>
@@ -84,9 +130,215 @@ const artworks = await getArtworks();
       }
     </div>
   </div>
+
+  <dialog class="lightbox" aria-labelledby="lightbox-title">
+    <div class="lb-inner">
+      <div class="lb-bar">
+        <p id="lightbox-title" class="lb-title"></p>
+        <span class="lb-count" aria-live="polite"></span>
+        <button type="button" class="lb-close" aria-label="Close full screen view">✕</button>
+      </div>
+      <div class="lb-stage">
+        <div class="lb-track" tabindex="0" aria-label="Swipe or use arrow keys to see more images"></div>
+        <button type="button" class="lb-nav lb-prev" aria-label="Previous image">‹</button>
+        <button type="button" class="lb-nav lb-next" aria-label="Next image">›</button>
+      </div>
+    </div>
+  </dialog>
 </section>
 
 <script>
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const CLICK_DRAG_THRESHOLD = 8;
+
+  // Swipe galleries
+  document.querySelectorAll<HTMLElement>('#work .work-card').forEach((card) => {
+    const track = card.querySelector<HTMLElement>('.track');
+    const dots = card.querySelectorAll<HTMLButtonElement>('.dot');
+    const prev = card.querySelector<HTMLButtonElement>('.prev');
+    const next = card.querySelector<HTMLButtonElement>('.next');
+    const count = card.querySelector<HTMLElement>('.count');
+    if (!track || !prev || !next || !count) return;
+
+    const total = dots.length;
+    let current = 0;
+    let target = 0;
+    let settle: number | undefined;
+
+    const update = (index: number) => {
+      current = index;
+      count.textContent = `${index + 1} / ${total}`;
+      prev.disabled = index === 0;
+      next.disabled = index === total - 1;
+      dots.forEach((dot, i) => dot.setAttribute('aria-current', String(i === index)));
+    };
+
+    const goTo = (index: number) => {
+      target = Math.max(0, Math.min(total - 1, index));
+      const width = track.clientWidth || 1;
+      track.scrollTo({ left: target * width, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+    };
+
+    track.addEventListener(
+      'scroll',
+      () => {
+        const width = track.clientWidth || 1;
+        const index = Math.max(0, Math.min(total - 1, Math.round(track.scrollLeft / width)));
+        if (index !== current) update(index);
+        window.clearTimeout(settle);
+        settle = window.setTimeout(() => (target = current), 150);
+      },
+      { passive: true },
+    );
+
+    prev.addEventListener('click', () => goTo(target - 1));
+    next.addEventListener('click', () => goTo(target + 1));
+    dots.forEach((dot, i) => dot.addEventListener('click', () => goTo(i)));
+
+    track.addEventListener('keydown', (event) => {
+      if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+      event.preventDefault();
+      goTo(target + (event.key === 'ArrowRight' ? 1 : -1));
+    });
+
+    new ResizeObserver(() => {
+      const width = track.clientWidth || 1;
+      track.scrollTo({ left: current * width, behavior: 'auto' });
+    }).observe(track);
+  });
+
+  // Full screen pop-up
+  const lightbox = document.querySelector<HTMLDialogElement>('#work .lightbox');
+
+  if (lightbox) {
+    const find = <T extends HTMLElement>(selector: string) => lightbox.querySelector<T>(selector)!;
+    const lbTrack = find<HTMLDivElement>('.lb-track');
+    const lbTitle = find('.lb-title');
+    const lbCount = find('.lb-count');
+    const lbPrev = find<HTMLButtonElement>('.lb-prev');
+    const lbNext = find<HTMLButtonElement>('.lb-next');
+
+    let total = 0;
+    let current = 0;
+    let target = 0;
+    let settle: number | undefined;
+    let sourceTrack: HTMLElement | null = null;
+    let pointerStartX = 0;
+    let pointerStartY = 0;
+
+    const update = (index: number) => {
+      current = index;
+      lbCount.textContent = total > 1 ? `${index + 1} / ${total}` : '';
+      lbPrev.disabled = index === 0;
+      lbNext.disabled = index >= total - 1;
+    };
+
+    const goTo = (index: number, instant = false) => {
+      target = Math.max(0, Math.min(total - 1, index));
+      const width = lbTrack.clientWidth || 1;
+      lbTrack.scrollTo({
+        left: target * width,
+        behavior: instant || prefersReducedMotion ? 'instant' : 'smooth',
+      });
+    };
+
+    const open = (card: HTMLElement) => {
+      sourceTrack = card.querySelector<HTMLElement>('.track');
+      if (!sourceTrack) return;
+
+      const images = [...sourceTrack.querySelectorAll('img')];
+      if (images.length === 0) return;
+
+      const width = sourceTrack.clientWidth || 1;
+      const start = Math.max(
+        0,
+        Math.min(images.length - 1, Math.round(sourceTrack.scrollLeft / width) || 0),
+      );
+
+      lbTrack.replaceChildren(
+        ...images.map((image) => {
+          const slide = document.createElement('div');
+          slide.className = 'lb-slide';
+          const copy = document.createElement('img');
+          copy.src = image.getAttribute('src') ?? '';
+          copy.alt = image.alt;
+          copy.draggable = false;
+          slide.append(copy);
+          return slide;
+        }),
+      );
+
+      total = images.length;
+      lbTitle.textContent = card.querySelector('figcaption strong')?.textContent ?? '';
+      lbPrev.hidden = lbNext.hidden = total < 2;
+
+      lightbox.showModal();
+      goTo(start, true);
+      update(start);
+      lbTrack.focus({ preventScroll: true });
+    };
+
+    document.querySelectorAll<HTMLElement>('#work .work-card').forEach((card) => {
+      const track = card.querySelector<HTMLElement>('.track');
+
+      track?.addEventListener(
+        'pointerdown',
+        (event) => {
+          pointerStartX = event.clientX;
+          pointerStartY = event.clientY;
+        },
+        { passive: true },
+      );
+
+      track?.addEventListener('click', (event) => {
+        const dx = Math.abs(event.clientX - pointerStartX);
+        const dy = Math.abs(event.clientY - pointerStartY);
+        if (dx > CLICK_DRAG_THRESHOLD || dy > CLICK_DRAG_THRESHOLD) return;
+        open(card);
+      });
+
+      card.querySelector('.zoom')?.addEventListener('click', () => open(card));
+    });
+
+    lbTrack.addEventListener(
+      'scroll',
+      () => {
+        if (!lbTrack.clientWidth) return;
+        const index = Math.max(
+          0,
+          Math.min(total - 1, Math.round(lbTrack.scrollLeft / lbTrack.clientWidth)),
+        );
+        if (index !== current) update(index);
+        window.clearTimeout(settle);
+        settle = window.setTimeout(() => (target = current), 150);
+      },
+      { passive: true },
+    );
+
+    lbPrev.addEventListener('click', () => goTo(target - 1));
+    lbNext.addEventListener('click', () => goTo(target + 1));
+    find('.lb-close').addEventListener('click', () => lightbox.close());
+
+    lightbox.addEventListener('keydown', (event) => {
+      if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+      event.preventDefault();
+      goTo(target + (event.key === 'ArrowRight' ? 1 : -1));
+    });
+
+    lightbox.addEventListener('close', () => {
+      window.clearTimeout(settle);
+      if (sourceTrack) {
+        const width = sourceTrack.clientWidth || 1;
+        sourceTrack.scrollTo({ left: current * width, behavior: 'instant' });
+      }
+    });
+
+    new ResizeObserver(() => {
+      if (lightbox.open) goTo(current, true);
+    }).observe(lbTrack);
+  }
+
+  // Details overlay
   const cards = document.querySelectorAll<HTMLElement>('#work .pic');
 
   const setOpen = (pic: HTMLElement, open: boolean) => {
@@ -105,7 +357,6 @@ const artworks = await getArtworks();
     };
 
     openButton.addEventListener('click', () => {
-      // Only one card stays open at a time
       cards.forEach((other) => setOpen(other, false));
       setOpen(pic, true);
       closeButton.focus({ preventScroll: true });
@@ -120,16 +371,55 @@ const artworks = await getArtworks();
 </script>
 
 <style>
+  .work-card {
+    min-width: 0;
+    max-width: 100%;
+  }
+
   .work-card .pic {
     position: relative;
+    min-width: 0;
+    max-width: 100%;
     overflow: hidden;
     outline: none;
+  }
+
+  .track {
+    display: flex;
+    width: 100%;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    cursor: zoom-in;
+  }
+
+  .track::-webkit-scrollbar {
+    display: none;
+  }
+
+  .track:focus-visible {
+    outline: 3px solid #c8a45c;
+    outline-offset: -3px;
+  }
+
+  .slide {
+    flex: 0 0 100%;
+    width: 100%;
+    min-width: 100%;
+    max-width: 100%;
+    overflow: hidden;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
   }
 
   .work-card .pic img {
     display: block;
     width: 100%;
     height: auto;
+    aspect-ratio: 3 / 4;
+    object-fit: cover;
+    user-select: none;
     transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
@@ -159,7 +449,6 @@ const artworks = await getArtworks();
     pointer-events: none;
   }
 
-  /* Pushes the text to the bottom and still allows scrolling */
   .work-details {
     display: flex;
     flex-direction: column;
@@ -222,7 +511,245 @@ const artworks = await getArtworks();
     font-weight: 600;
   }
 
-  /* Desktop: hover and keyboard focus */
+  .nav-btn {
+    position: absolute;
+    top: 50%;
+    z-index: 3;
+    width: 44px;
+    height: 44px;
+    transform: translateY(-50%);
+    border: 0;
+    border-radius: 50%;
+    background: rgba(248, 246, 241, 0.92);
+    color: #12110f;
+    font-size: 1.6rem;
+    line-height: 1;
+    cursor: pointer;
+    transition: opacity 0.25s ease;
+  }
+
+  .prev {
+    left: 0.6rem;
+  }
+
+  .next {
+    right: 0.6rem;
+  }
+
+  .nav-btn:disabled {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .count {
+    position: absolute;
+    top: 0.75rem;
+    left: 0.75rem;
+    z-index: 1;
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+    background: rgba(18, 17, 15, 0.75);
+    color: #f8f6f1;
+    font-size: 0.75rem;
+  }
+
+  .dots {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    padding-top: 0.25rem;
+  }
+
+  .dot {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .dot::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: currentColor;
+    opacity: 0.3;
+    transition: width 0.3s ease, opacity 0.3s ease;
+  }
+
+  .dot[aria-current='true']::before {
+    width: 20px;
+    opacity: 1;
+  }
+
+  .nav-btn:focus-visible,
+  .dot:focus-visible {
+    outline: 3px solid #c8a45c;
+    outline-offset: 2px;
+  }
+
+  .pic.is-open .nav-btn,
+  .pic.is-open .count {
+    visibility: hidden;
+  }
+
+  .pic.is-open .track {
+    overflow: hidden;
+  }
+
+  .zoom {
+    position: absolute;
+    top: 0.6rem;
+    right: 0.6rem;
+    z-index: 3;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(18, 17, 15, 0.75);
+    color: #f8f6f1;
+    font-size: 1.2rem;
+    cursor: pointer;
+  }
+
+  .pic.is-open .zoom {
+    visibility: hidden;
+  }
+
+  .lightbox {
+    width: 100%;
+    max-width: 100%;
+    height: 100%;
+    height: 100dvh;
+    max-height: 100%;
+    max-height: 100dvh;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: #12110f;
+    color: #f8f6f1;
+  }
+
+  .lightbox[open] {
+    animation: lb-in 0.3s ease;
+  }
+
+  @keyframes lb-in {
+    from {
+      opacity: 0;
+      transform: scale(0.96);
+    }
+  }
+
+  .lb-inner {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px)
+      env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+  }
+
+  .lb-bar {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.75rem 1rem;
+  }
+
+  .lb-title {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    font-weight: 600;
+  }
+
+  .lb-stage {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .lb-track {
+    display: flex;
+    height: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+  }
+
+  .lb-track::-webkit-scrollbar {
+    display: none;
+  }
+
+  .lb-track :global(.lb-slide) {
+    flex: 0 0 100%;
+    height: 100%;
+    min-width: 0;
+    padding: 0.5rem 1rem 1.5rem;
+    box-sizing: border-box;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+
+  .lb-track :global(.lb-slide img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    user-select: none;
+  }
+
+  .lb-close,
+  .lb-nav {
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(248, 246, 241, 0.92);
+    color: #12110f;
+    font-size: 1.2rem;
+    cursor: pointer;
+  }
+
+  .lb-nav {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 1.6rem;
+  }
+
+  .lb-prev {
+    left: 0.75rem;
+  }
+
+  .lb-next {
+    right: 0.75rem;
+  }
+
+  .lb-nav:disabled {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .zoom:focus-visible,
+  .lb-close:focus-visible,
+  .lb-nav:focus-visible,
+  .lb-track:focus-visible {
+    outline: 3px solid #c8a45c;
+    outline-offset: -3px;
+  }
+
+  :global(html:has(#work .lightbox[open])) {
+    overflow: hidden;
+  }
+
   @media (hover: hover) and (min-width: 1025px) {
     .work-card .pic:hover img,
     .work-card .pic:focus-visible img {
@@ -235,17 +762,28 @@ const artworks = await getArtworks();
       visibility: visible;
       transform: translateY(0);
       transition-delay: 0s;
+      pointer-events: auto;
+    }
+
+    .work-close {
+      display: none;
+    }
+
+    .pic.has-gallery .work-overlay {
+      top: auto;
+      max-height: 100%;
+      padding-top: 2.5rem;
+      background: linear-gradient(to top, rgba(18, 17, 15, 0.94) 70%, transparent);
     }
   }
 
-  /* Mobile and tablet: buttons open and close the details */
   @media (hover: none), (max-width: 1024px) {
     .work-open {
       display: block;
       position: absolute;
       right: 0.75rem;
       bottom: 0.75rem;
-      z-index: 1;
+      z-index: 2;
     }
 
     .work-close {
@@ -259,6 +797,7 @@ const artworks = await getArtworks();
     }
 
     .work-card .pic.is-open .work-overlay {
+      z-index: 4;
       opacity: 1;
       visibility: visible;
       transform: translateY(0);
@@ -273,8 +812,14 @@ const artworks = await getArtworks();
 
   @media (prefers-reduced-motion: reduce) {
     .work-card .pic img,
-    .work-overlay {
+    .work-overlay,
+    .nav-btn,
+    .dot::before {
       transition: none;
+    }
+
+    .lightbox[open] {
+      animation: none;
     }
   }
 </style>

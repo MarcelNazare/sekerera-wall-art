@@ -15,6 +15,7 @@ export interface Artwork extends Frame {
   size: string;
   price: string;
   inspiration: string;
+  gallery?: Frame[];
 }
 
 export interface Value {
@@ -81,8 +82,6 @@ export const tickerItems = [
   'Made for you',
 ];
 
-
-
 export const orderCopy = {
   heading: 'Start your piece.',
   intro: 'Tell us a little about the idea you have in mind and the story you want it to tell.',
@@ -102,6 +101,8 @@ export const processSteps: Step[] = [
     text: 'We turn your idea into a personal piece of wall art.',
   },
 ];
+
+const fallbackSrc = '/images/art-arch.svg';
 
 const fallbackArtworks: Artwork[] = [
   {
@@ -136,6 +137,29 @@ const fallbackArtworks: Artwork[] = [
   },
 ];
 
+function resolveImagePath(value: unknown, fallback: string): string {
+  if (typeof value !== 'string' || value.trim().length === 0) {
+    return fallback;
+  }
+  const clean = value.trim().replace(/^\.\//, '');
+  return clean.startsWith('/') ? clean : `/images/artworks/${clean}`;
+}
+
+function resolveTitle(rawTitle: unknown, fallbackSlug: string): string {
+  if (typeof rawTitle === 'string' && rawTitle.trim().length > 0) {
+    return rawTitle.trim();
+  }
+  if (
+    rawTitle &&
+    typeof rawTitle === 'object' &&
+    'name' in rawTitle &&
+    typeof (rawTitle as { name?: unknown }).name === 'string'
+  ) {
+    return ((rawTitle as { name: string }).name).trim() || fallbackSlug;
+  }
+  return fallbackSlug;
+}
+
 export async function getArtworks(): Promise<Artwork[]> {
   try {
     const entries = await reader.collections.artworks.all();
@@ -146,26 +170,31 @@ export async function getArtworks(): Promise<Artwork[]> {
 
     return entries.map((item) => {
       const data = item.entry;
-      const title =
-        typeof data.title === 'string'
-          ? data.title
-          : ((data.title as { name?: string })?.name ?? item.slug);
+      const title = resolveTitle(data.title, item.slug);
 
-      const rawImage = typeof data.image === 'string' ? data.image : '';
-      const src = rawImage
-        ? rawImage.startsWith('/')
-          ? rawImage
-          : `/images/artworks/${rawImage}`
-        : '/images/art-arch.svg';
+      const gallery: Frame[] = [];
+      if (item.slug === 'koi-love') {
+          console.log('[Debug koi-love gallery]:', JSON.stringify(data.gallery));
+      }
+      for (const extra of data.gallery ?? []) {
+        if (typeof extra?.image !== 'string' || extra.image.trim().length === 0) {
+          continue;
+        }
+        gallery.push({
+          src: resolveImagePath(extra.image, fallbackSrc),
+          alt: extra.alt || `${title}, image ${gallery.length + 2}`,
+        });
+      }
 
       return {
-        src,
+        src: resolveImagePath(data.image, fallbackSrc),
         alt: data.alt || title,
         title,
         medium: data.medium || '',
         size: data.size || '',
         price: data.price || '',
         inspiration: data.inspiration || '',
+        gallery,
       };
     });
   } catch (err) {
