@@ -1,6 +1,0 @@
-User-agent: *
-Allow: /
-Disallow: /keystatic
-Disallow: /api/keystatic
-
-Sitemap: https://sekerera-wall-art.vercel.app/sitemap.xml
