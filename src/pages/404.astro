@@ -6,11 +6,45 @@ import Footer from '../components/Footer.astro';
 <Layout title="Page not found">
   <Nav />
   <main id="main">
-  <section class="section wrap block">
-    <h1>We couldn’t find that page.</h1>
-    <p class="lead">It may have moved, or the product is no longer listed.</p>
-    <a class="btn" href="/">Go Back</a>
-  </section>
+    <section class="section wrap block">
+      <h1>We couldn’t find that page.</h1>
+      <p class="lead">It may have moved, or the page is no longer listed.</p>
+      <a class="btn" href="/">Go Back</a>
+    </section>
   </main>
   <Footer />
 </Layout>
+
+<style>
+  /* Centers the content vertically and pushes the footer down */
+  #main {
+    min-height: 70vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4rem 1.5rem;
+  }
+
+  /* Constrains width and centers text */
+  .block {
+    max-width: 600px;
+    margin: 0 auto;
+    text-align: center;
+  }
+
+  h1 {
+    margin-top: 0;
+    margin-bottom: 1rem;
+  }
+
+  .lead {
+    margin-top: 0;
+    margin-bottom: 2rem;
+  }
+
+  /* Ensures the button respects top/bottom margins */
+  .btn {
+    display: inline-block;
+    margin-top: 0.5rem;
+  }
+</style>
