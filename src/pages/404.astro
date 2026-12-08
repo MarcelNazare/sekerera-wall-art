@@ -1,12 +1,17 @@
 ---
 import Base from '../layouts/Layout.astro';
 ---
-<Base title="Page not found">
-  <section class="section wrap">
-    <h1>We couldn’t find that page.</h1>
-    <p class="lead">It may have moved, or the product is no longer listed.</p>
-    <a class="btn" href="/">Go Back</a>
-  </section>
-</Base>
 
-
+<Layout title={site.title} description={site.description}>
+  <Nav />
+  <main id="main">
+      <Base title="Page not found">
+          <section class="section wrap">
+            <h1>We couldn’t find that page.</h1>
+            <p class="lead">It may have moved, or the product is no longer listed.</p>
+            <a class="btn" href="/">Go Back</a>
+          </section>
+      </Base>
+  </main>
+  <Footer />
+</Layout>
