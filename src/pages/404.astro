@@ -1,21 +1,16 @@
 ---
-import Base from '../layouts/Layout.astro';
 import Layout from '../layouts/Layout.astro';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
-import { site } from '../data/site';
 ---
-
-<Layout title={site.title} description={site.description}>
+<Layout title="Page not found">
   <Nav />
   <main id="main">
-      <Base title="Page not found">
-          <section class="section wrap">
-            <h1>We couldn’t find that page.</h1>
-            <p class="lead">It may have moved, or the product is no longer listed.</p>
-            <a class="btn" href="/">Go Back</a>
-          </section>
-      </Base>
+  <section class="section wrap">
+    <h1>We couldn’t find that page.</h1>
+    <p class="lead">It may have moved, or the product is no longer listed.</p>
+    <a class="btn" href="/">Go Back</a>
+  </section>
   </main>
   <Footer />
 </Layout>
